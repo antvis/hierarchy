@@ -107,11 +107,12 @@ function reassignXYIfRadial(root: HierarchyNode, options: HierarchyOptions): voi
     if (radDiff === 0) return;
 
     const avgRad = (Math.PI * 2) / count;
+    // Traversal moves the root to the origin before visiting its descendants.
+    const rootRScale = root[rScale as 'x' | 'y'];
     root.DFTraverse((node) => {
       const nodeRadScale = node[radScale as 'x' | 'y'];
       const minRadScale = min[radScale as 'x' | 'y'];
       const nodeRScale = node[rScale as 'x' | 'y'];
-      const rootRScale = root[rScale as 'x' | 'y'];
 
       const rad = ((nodeRadScale - minRadScale) / radDiff) * (Math.PI * 2 - avgRad) + avgRad;
       const r = nodeRScale - rootRScale;

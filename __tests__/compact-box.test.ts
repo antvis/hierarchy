@@ -4,6 +4,21 @@ import { expectSVGToMatchSnapshot, collectNodes } from './utils/svg-generator';
 import basicTree from './fixtures/basic-tree.json';
 
 describe('CompactBox Layout', () => {
+  it.each(['LR', 'RL', 'TB', 'BT'] as const)(
+    'preserves distances from the root along the %s layout axis in radial mode',
+    (direction) => {
+      const tree = { id: 'root', children: [{ id: 'a' }, { id: 'b' }] };
+      const linear = compactBox(tree, { direction });
+      const radial = compactBox(tree, { direction, radial: true });
+      const axis = direction === 'LR' || direction === 'RL' ? 'x' : 'y';
+
+      radial.children.forEach((child, index) => {
+        const distance = Math.abs(linear.children[index][axis] - linear[axis]);
+        expect(Math.hypot(child.x, child.y)).toBeCloseTo(distance);
+      });
+    },
+  );
+
   it('should layout a basic tree structure', () => {
     const result = compactBox(basicTree);
 
